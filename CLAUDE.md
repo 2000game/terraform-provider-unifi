@@ -3,19 +3,19 @@
 Terraform provider for Ubiquiti UniFi network controllers (versions 6.x–9.x), built on the
 [`filipowm/go-unifi`](https://github.com/filipowm/go-unifi) SDK. Fork of `paultyng/terraform-provider-unifi`.
 
-Stack: Go 1.25.8 · terraform-plugin-framework v1.19.0 · terraform-plugin-sdk/v2 v2.40.1 ·
+Stack: Go 1.25.11 · terraform-plugin-framework v1.19.0 · terraform-plugin-sdk/v2 v2.40.1 ·
 terraform-plugin-mux v0.23.1 · terraform-plugin-testing v1.16.0 · go-unifi v1.9.3.
 
-## Critical rules
+## Rules
 
-- **IMPORTANT: This is a *muxed* provider, mid-migration to the Terraform Plugin Framework.**
-  New resources and data sources MUST use the Plugin Framework and be registered in
-  `internal/provider/provider_v2.go`. Do NOT add new ones to the legacy SDKv2 provider
+- **This is a *muxed* provider, mid-migration to the Terraform Plugin Framework.**
+  New resources and data sources use the Plugin Framework and are registered in
+  `internal/provider/provider_v2.go`. Don't add new ones to the legacy SDKv2 provider
   (`internal/provider/provider.go`). A given resource must live in exactly one of the two — never both
   (the mux server will conflict). Details: `.claude/rules/framework-migration.md`.
-- **IMPORTANT: Regenerate docs after any schema/description change** with `go generate ./tools/`.
+- **Regenerate docs after any schema/description change** with `go generate ./tools/`.
   Everything in `docs/` is generated — never hand-edit it. Details: `.claude/rules/docs-generation.md`.
-- **Commits MUST follow Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`,
+- **Commits follow Conventional Commits** (`feat:`, `fix:`, `docs:`, `chore:`, `refactor:`,
   `build(deps):`). Release notes and labels are derived from them.
 - use skills from `terraform-provider-development` plugin when making any changes, according to the changes being implemented
 
@@ -33,7 +33,7 @@ internal/provider/
 │   ├── resource_*.go      # resource implementation
 │   ├── datasource_*.go    # data source implementation
 │   └── *_model.go         # Framework model (tfsdk tags) + AsUnifiModel/Merge
-├── settings/          # 16 singleton "setting" resources via shared NewSettingResource()
+├── settings/          # singleton "setting" resources via shared NewSettingResource()
 ├── validators/        # reusable Framework validators (CIDR, HTTPSUrl, Timezone, RequiredNoneIf, …)
 ├── types/             # reusable schema attributes (ID(), SiteAttribute()) + value helpers
 ├── utils/             # env getters, MAC/CIDR/string helpers, server-error checks and any other shared utilities
@@ -49,7 +49,8 @@ Coding conventions: `.claude/rules/resource-conventions.md`. Validation & versio
 
 ```bash
 make build       # go install
-make lint-fix    # lint (matches CI; no make target exists)
+make lint        # golangci-lint run ./...
+make lint-fix    # golangci-lint run --fix ./...
 make docs        # regenerate docs/ from schema + examples/ + templates/
 make testacc     # TF_ACC=1 go test ./... — spins up a Dockerized controller, ~20m
 # Run a single acceptance test:
